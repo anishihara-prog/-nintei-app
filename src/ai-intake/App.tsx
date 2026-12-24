@@ -1773,6 +1773,39 @@ export default function App() {
     saveToStorage(STORAGE_KEYS.questionAnswers, questionAnswers);
   }, [questionAnswers]);
 
+  useEffect(() => {
+    const rehydrate = () => {
+      setSelections(loadFromStorage(STORAGE_KEYS.selections, { ...INITIAL_SELECTIONS }));
+      setEditedNotes(loadFromStorage(STORAGE_KEYS.editedNotes, {}));
+      setIntakeText(loadFromStorage(STORAGE_KEYS.intakeText, ""));
+      setJudgeMeta(loadFromStorage(STORAGE_KEYS.judgeMeta, {}));
+      setTranscript(loadFromStorage(STORAGE_KEYS.transcript, []));
+      setDisabilityGrade(loadFromStorage(STORAGE_KEYS.disabilityGrade, ""));
+      setSurveyDate(loadFromStorage(STORAGE_KEYS.surveyDate, ""));
+      setSubjectName(loadFromStorage(STORAGE_KEYS.subjectName, ""));
+      setSurveyorNumber(loadFromStorage(STORAGE_KEYS.surveyorNumber, ""));
+      setAiReviewComments(loadFromStorage(STORAGE_KEYS.aiReviewComments, {}));
+      setChatRound(loadFromStorage(STORAGE_KEYS.chatRound, 0));
+      setChatStatus(loadFromStorage(STORAGE_KEYS.chatStatus, "idle" as ChatStatus));
+      setPendingQuestions(loadFromStorage(STORAGE_KEYS.pendingQuestions, []));
+      setQuestionAnswers(loadFromStorage(STORAGE_KEYS.questionAnswers, {}));
+      setGroups(loadFromStorage(STORAGE_KEYS.groups, []));
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") rehydrate();
+    };
+
+    window.addEventListener("pageshow", rehydrate);
+    window.addEventListener("storage", rehydrate);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.removeEventListener("pageshow", rehydrate);
+      window.removeEventListener("storage", rehydrate);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
+
   // 人がすでに手動修正した項目（manuallyOverridden）はAIの新しい判定で上書きしない。
   const applyJudgeResult = (result: JudgeResult) => {
     setSelections(prev => {

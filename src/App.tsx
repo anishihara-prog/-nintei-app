@@ -1628,6 +1628,32 @@ export default function App({ order = "sheet" }: { order?: "sheet" | "numeric" }
     saveToStorage(STORAGE_KEYS.aiReviewComments, aiReviewComments);
   }, [aiReviewComments]);
 
+  useEffect(() => {
+    const rehydrate = () => {
+      setSelections(loadFromStorage(STORAGE_KEYS.selections, { ...INITIAL_SELECTIONS }));
+      setEditedNotes(loadFromStorage(STORAGE_KEYS.editedNotes, {}));
+      setDisabilityGrade(loadFromStorage(STORAGE_KEYS.disabilityGrade, ""));
+      setSurveyDate(loadFromStorage(STORAGE_KEYS.surveyDate, ""));
+      setSubjectName(loadFromStorage(STORAGE_KEYS.subjectName, ""));
+      setSurveyorNumber(loadFromStorage(STORAGE_KEYS.surveyorNumber, ""));
+      setGroups(loadFromStorage(STORAGE_KEYS.groups, []));
+      setAiReviewComments(loadFromStorage(STORAGE_KEYS.aiReviewComments, {}));
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") rehydrate();
+    };
+
+    window.addEventListener("pageshow", rehydrate);
+    window.addEventListener("storage", rehydrate);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.removeEventListener("pageshow", rehydrate);
+      window.removeEventListener("storage", rehydrate);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
+
   const handleSelectOption = (itemId: string, option: string) => {
     setSelections(prev => ({ ...prev, [itemId]: option }));
   };
